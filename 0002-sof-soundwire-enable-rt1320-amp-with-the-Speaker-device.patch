@@ -1,0 +1,75 @@
+From: ezpcy
+Subject: sof-soundwire: rt712/rt721: enable rt1320 amp with the Speaker device
+
+The rt1320spk macro was expanded outside SectionDevice."Speaker", so its
+EnableSequence/DisableSequence (RX Channel Select, OT23 L/R Switch) never
+became part of any device. The rt1320 outputs stayed off and only the
+speakers driven by the rt712/rt721 played, e.g. on the Lenovo 83SN
+(spk:rt721+rt1320).
+
+Expand the macro inside the Speaker device, as rt1320.conf already does.
+
+diff --git a/ucm2/sof-soundwire/rt712.conf b/ucm2/sof-soundwire/rt712.conf
+index 5bc0536..fb7821a 100644
+--- a/ucm2/sof-soundwire/rt712.conf
++++ b/ucm2/sof-soundwire/rt712.conf
+@@ -38,18 +38,18 @@ If.codec_spk {
+ 		String "${var:SpeakerCodec1}"
+ 	}
+ 	True {
+-		If.amp {
+-			Condition {
+-				Type String
+-				String1 "${var:SpeakerAmp1}"
+-				String2 "rt1320"
+-			}
+-			True.Macro.num1.rt1320AmpNum { }
+-		}
+-
+ 		SectionDevice."Speaker" {
+ 			Comment "Speaker"
+ 
++			If.amp {
++				Condition {
++					Type String
++					String1 "${var:SpeakerAmp1}"
++					String2 "rt1320"
++				}
++				True.Macro.num1.rt1320AmpNum { }
++			}
++
+ 			If.lrswitch {
+ 				Condition {
+ 					Type ControlExists
+diff --git a/ucm2/sof-soundwire/rt721.conf b/ucm2/sof-soundwire/rt721.conf
+index 65b4f01..06902a6 100644
+--- a/ucm2/sof-soundwire/rt721.conf
++++ b/ucm2/sof-soundwire/rt721.conf
+@@ -67,18 +67,18 @@ If.codecspk {
+ 		String "${var:SpeakerCodec1}"
+ 	}
+ 	True {
+-		If.amp {
+-			Condition {
+-				Type String
+-				String1 "${var:SpeakerAmp1}"
+-				String2 "rt1320"
+-			}
+-			True.Macro.num1.rt1320AmpNum { }
+-		}
+-
+ 		SectionDevice."Speaker" {
+ 			Comment "Speaker"
+ 
++			If.amp {
++				Condition {
++					Type String
++					String1 "${var:SpeakerAmp1}"
++					String2 "rt1320"
++				}
++				True.Macro.num1.rt1320AmpNum { }
++			}
++
+ 			EnableSequence [
+ 				cset "name='Speaker Switch' on"
+ 			]
